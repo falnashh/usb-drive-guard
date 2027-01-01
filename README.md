@@ -55,6 +55,9 @@ python -m usb_drive_guard list
 # Pindai satu drive (contoh: E:)
 python -m usb_drive_guard scan E:
 
+# Uji coba pada folder lokal (read-only, tanpa flashdisk)
+python -m usb_drive_guard scan --path examples\sample-drive
+
 # atau setelah install editable:
 pip install -e .
 usb-drive-guard list

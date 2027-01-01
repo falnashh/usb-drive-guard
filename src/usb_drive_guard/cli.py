@@ -18,8 +18,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("list", help="Tampilkan removable drive yang terdeteksi.")
-    scan = sub.add_parser("scan", help="Pindai satu drive (read-only).")
-    scan.add_argument("letter", help="Huruf drive, contoh: E:")
+    scan = sub.add_parser("scan", help="Pindai satu drive atau folder (read-only).")
+    scan.add_argument("letter", nargs="?", help="Huruf drive, contoh: E:")
+    scan.add_argument(
+        "--path",
+        help="Pindai folder/drive tertentu untuk uji coba (mis. contoh-drive).",
+    )
     return parser
 
 
@@ -46,7 +50,27 @@ def _cmd_list() -> int:
     return 0
 
 
-def _cmd_scan(raw_letter: str) -> int:
+def _cmd_scan_path(raw_path: str) -> int:
+    root = Path(raw_path).expanduser()
+    if not root.exists():
+        print(f"Path tidak ditemukan: {root}")
+        return 1
+    if not root.is_dir():
+        print(f"Path bukan folder: {root}")
+        return 1
+
+    drive = DriveInfo(
+        letter=str(root),
+        label="(path kustom)",
+        filesystem="",
+        is_removable=False,
+    )
+    report = ScanReport(drive=drive, findings=run_all_rules(root))
+    print(format_report(report))
+    return 0 if report.risk.value != "high" else 1
+
+
+def _cmd_scan_letter(raw_letter: str) -> int:
     letter = _normalize_letter(raw_letter)
     if len(letter) != 1 or not letter.isalpha():
         print(f"Huruf drive tidak valid: {raw_letter}")
@@ -72,5 +96,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "list":
         return _cmd_list()
     if args.command == "scan":
-        return _cmd_scan(args.letter)
+        if args.path:
+            return _cmd_scan_path(args.path)
+        if not args.letter:
+            print("Sertakan huruf drive (contoh: E:) atau gunakan --path <folder>.")
+            return 2
+        return _cmd_scan_letter(args.letter)
     return 1
