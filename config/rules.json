@@ -1,0 +1,9 @@
+{
+  "rules": {
+    "autorun.inf": true,
+    "root-shortcut": true,
+    "double-extension": true,
+    "risky-extension": true
+  },
+  "risky_extensions": [".vbs", ".ps1", ".bat", ".cmd", ".wsf", ".hta", ".exe", ".scr"]
+}

@@ -1,9 +1,91 @@
-# USB Drive Guard (Windows 11)
+﻿# USB Drive Guard (Windows 11)
 
-Read-only utility to inspect newly connected removable drives before opening files.
+Utilitas ringan berbasis terminal untuk memeriksa *removable drive* (flashdisk) yang baru terpasang **sebelum** membuka file di dalamnya. Aplikasi berjalan dalam **mode baca-saja (*read-only*)**: tidak menulis, memindahkan, atau menghapus isi drive.
 
-## Planned Checks
-- `autorun.inf` presence
-- Suspicious `.lnk` files in the drive root
-- Double extensions (e.g., `document.pdf.exe`)
-- Hidden or unusual scripts (`.vbs`, `.ps1`, `.bat`, `.cmd`, `.wsf`, `.hta`)
+## Fitur (MVP)
+
+- Mendeteksi *removable drive* yang terhubung di Windows 11.
+- Pemeriksaan dasar di *root drive*:
+  - `autorun.inf`
+  - Shortcut `.lnk` di root (mengarah ke skrip/program)
+  - Ekstensi ganda (*double extension*), mis. `dokumen.pdf.exe` atau `foto.jpg.scr`
+  - Ekstensi berisiko: `.vbs`, `.ps1`, `.bat`, `.cmd`, `.wsf`, `.hta`, `.exe`, `.scr`
+- Ringkasan hasil di terminal (tingkat risiko & daftar temuan).
+
+## Prinsip
+
+- **Read-only by default** — hanya membaca nama file, metadata, dan atribut yang diperlukan.
+- **Transparan** — setiap aturan deteksi disertai alasan yang jelas.
+
+## Struktur Proyek
+
+```text
+usb-drive-guard/
+├─ src/usb_drive_guard/      # Paket Python utama
+│  ├─ cli.py                 # Entry point CLI (list, scan)
+│  ├─ detector.py            # Deteksi removable drive
+│  ├─ rules.py               # Aturan deteksi (read-only)
+│  ├─ report.py              # Format laporan terminal
+│  └─ models.py              # Dataclass / tipe data
+├─ scripts/                  # Helper PowerShell (read-only)
+│  ├─ list-removable-drives.ps1
+│  └─ scan-drive.ps1
+├─ tests/                    # Unit test (pytest)
+├─ config/rules.json         # Daftar aturan & ekstensi berisiko
+├─ docs/PRD.md               # Dokumen kebutuhan produk
+├─ examples/sample-drive/    # Contoh struktur drive untuk uji aman
+├─ pyproject.toml
+└─ README.md
+```
+
+## Kebutuhan
+
+- Windows 11
+- Python 3.11+ (untuk aplikasi utama)
+- Windows PowerShell 5.1+ (untuk skrip helper)
+
+## Cara Menjalankan
+
+Jalankan dari root repo:
+
+```powershell
+# Tampilkan removable drive yang terdeteksi
+python -m usb_drive_guard list
+
+# Pindai satu drive (contoh: E:)
+python -m usb_drive_guard scan E:
+
+# atau setelah install editable:
+pip install -e .
+usb-drive-guard list
+usb-drive-guard scan E:
+```
+
+Helper PowerShell:
+
+```powershell
+.\scripts\list-removable-drives.ps1
+.\scripts\scan-drive.ps1 -Drive E
+```
+
+## Menjalankan Tes
+
+```powershell
+pip install pytest
+pytest
+```
+
+## Roadmap
+
+- [x] Milestone 1 — Fondasi Repo (struktur, README, PRD)
+- [ ] Milestone 2 — Deteksi Drive (*read-only*)
+- [ ] Milestone 3 — Aturan Pindai Dasar (`autorun.inf`, *double extension*, `.lnk`, ekstensi berisiko)
+- [ ] Milestone 4 — Laporan & Perapian (output rapi + skenario uji aman)
+
+## Catatan Keamanan
+
+Proyek ini **bukan antivirus**. Hasil pemindaian hanya indikasi awal berbasis pola nama file dan keberadaan file umum; tetap gunakan langkah keamanan lain untuk file yang mencurigakan.
+
+## Lisensi
+
+Belum ditentukan — tambahkan file `LICENSE` bila diperlukan.
