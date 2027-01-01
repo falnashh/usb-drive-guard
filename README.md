@@ -50,8 +50,10 @@ Paling cepat di Windows - klik dua kali `scan-usb.bat` (atau jalankan dari termi
 Batch ini otomatis mengatur `PYTHONPATH`, menampilkan daftar removable drive, lalu memindai drive pertama yang terdeteksi. Bisa juga memberi huruf drive manual:
 
 ```powershell
-.\scan-usb.bat
-.\scan-usb.bat E:
+.\scan-usb.bat                              # auto-deteksi & scan removable drive
+.\scan-usb.bat E:                           # paksa huruf drive
+.\scan-usb.bat --path .\examples\sample-drive # uji coba folder lokal
+.\scan-usb.bat E: --defender-scan --yes     # serahkan temuan ke Windows Defender
 ```
 
 
