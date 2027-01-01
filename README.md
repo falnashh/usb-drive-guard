@@ -46,6 +46,15 @@ usb-drive-guard/
 
 ## Cara Menjalankan
 
+Paling cepat di Windows - klik dua kali `scan-usb.bat` (atau jalankan dari terminal).
+Batch ini otomatis mengatur `PYTHONPATH`, menampilkan daftar removable drive, lalu memindai drive pertama yang terdeteksi. Bisa juga memberi huruf drive manual:
+
+```powershell
+.\scan-usb.bat
+.\scan-usb.bat E:
+```
+
+
 Jalankan dari root repo:
 
 ```powershell
