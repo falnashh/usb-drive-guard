@@ -11,9 +11,19 @@ RISKY_EXTENSIONS = {".vbs", ".ps1", ".bat", ".cmd", ".wsf", ".hta", ".exe", ".sc
 DOUBLE_EXTENSION_SUFFIXES = RISKY_EXTENSIONS
 
 
+def _iter_root_files(root: Path):
+    try:
+        entries = list(root.iterdir())
+    except OSError:
+        return
+    for path in entries:
+        if path.is_file():
+            yield path
+
+
 def check_autorun(root: Path) -> list[Finding]:
     autorun = root / "autorun.inf"
-    if autorun.exists():
+    if autorun.is_file():
         return [
             Finding(
                 rule="autorun.inf",
@@ -27,11 +37,13 @@ def check_autorun(root: Path) -> list[Finding]:
 
 def check_double_extension(root: Path) -> list[Finding]:
     findings: list[Finding] = []
-    for path in root.iterdir():
-        if not path.is_file():
-            continue
+    for path in _iter_root_files(root):
         suffixes = [s.lower() for s in path.suffixes]
-        if len(suffixes) >= 2 and suffixes[-1] in DOUBLE_EXTENSION_SUFFIXES and suffixes[-2] not in RISKY_EXTENSIONS:
+        if (
+            len(suffixes) >= 2
+            and suffixes[-1] in DOUBLE_EXTENSION_SUFFIXES
+            and suffixes[-2] not in RISKY_EXTENSIONS
+        ):
             findings.append(
                 Finding(
                     rule="double-extension",
@@ -62,8 +74,8 @@ def check_risky_extensions(root: Path) -> list[Finding]:
 
 def check_root_shortcuts(root: Path) -> list[Finding]:
     findings: list[Finding] = []
-    for path in root.glob("*.lnk"):
-        if path.is_file():
+    for path in _iter_root_files(root):
+        if path.suffix.lower() == ".lnk":
             findings.append(
                 Finding(
                     rule="root-shortcut",

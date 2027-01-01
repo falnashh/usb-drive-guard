@@ -23,23 +23,54 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _normalize_letter(raw: str) -> str:
+    return raw.strip().rstrip("\\:").upper()
+
+
+def _find_removable(letter: str) -> DriveInfo | None:
+    for drive in list_removable_drives():
+        if drive.letter.upper() == f"{letter}:":
+            return drive
+    return None
+
+
+def _cmd_list() -> int:
+    drives = list_removable_drives()
+    if not drives:
+        print("Tidak ada removable drive yang terdeteksi.")
+        return 0
+    for drive in drives:
+        label = drive.label or "(tanpa label)"
+        fs = drive.filesystem or "-"
+        print(f"{drive.letter}  {label}  {fs}")
+    return 0
+
+
+def _cmd_scan(raw_letter: str) -> int:
+    letter = _normalize_letter(raw_letter)
+    if len(letter) != 1 or not letter.isalpha():
+        print(f"Huruf drive tidak valid: {raw_letter}")
+        return 2
+
+    drive = _find_removable(letter)
+    if drive is None:
+        print(f"Drive {letter}: bukan removable drive yang terdeteksi.")
+        return 1
+
+    root = Path(f"{letter}:\\")
+    if not root.exists():
+        print(f"Drive tidak dapat diakses: {root}")
+        return 1
+
+    report = ScanReport(drive=drive, findings=run_all_rules(root))
+    print(format_report(report))
+    return 0 if report.risk.value != "high" else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "list":
-        for drive in list_removable_drives():
-            print(f"{drive.letter} (removable)")
-        return 0
-
+        return _cmd_list()
     if args.command == "scan":
-        letter = args.letter.rstrip("\\:")
-        drive = DriveInfo(letter=f"{letter}:", label="", filesystem="", is_removable=True)
-        root = Path(f"{letter}:\\")
-        if not root.exists():
-            print(f"Drive tidak ditemukan: {root}")
-            return 1
-        report = ScanReport(drive=drive, findings=run_all_rules(root))
-        print(format_report(report))
-        return 0
-
+        return _cmd_scan(args.letter)
     return 1
-
