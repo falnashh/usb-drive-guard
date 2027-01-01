@@ -3,6 +3,8 @@ setlocal EnableExtensions
 cd /d "%~dp0"
 set "PYTHONPATH=%~dp0src"
 set "DRIVE=%~1"
+set "DEFENDER="
+if /i "%~2"=="--defender-scan" set "DEFENDER=--defender-scan"
 
 echo === Removable drives ===
 python -m usb_drive_guard list
@@ -23,7 +25,7 @@ if not defined DRIVE (
 set "DRIVE=%DRIVE:\=%"
 echo.
 echo === Scan %DRIVE% ===
-python -m usb_drive_guard scan %DRIVE%
+python -m usb_drive_guard scan %DRIVE% %DEFENDER%
 
 :end
 echo.

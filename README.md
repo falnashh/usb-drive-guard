@@ -80,6 +80,21 @@ Helper PowerShell:
 .\scripts\scan-drive.ps1 -Drive E
 ```
 
+## Penanganan dengan Windows Defender
+
+USB Drive Guard tetap **read-only** secara default. Jika ingin temuan diserahkan ke antivirus
+bawaan Windows, gunakan `--defender-scan` (memanggil `MpCmdRun.exe` resmi):
+
+```powershell
+python -m usb_drive_guard scan E: --defender-scan
+python -m usb_drive_guard scan E: --defender-scan --yes
+```
+
+- Tanpa `--yes`, program meminta konfirmasi sebelum memindai temuan dengan Defender.
+- Penghapusan/karantina file tetap dilakukan oleh Windows Defender, bukan oleh program ini.
+- Jika `MpCmdRun.exe` tidak tersedia atau layanan Defender nonaktif, program menampilkan pesan gagal
+  (jalankan terminal sebagai Administrator bila perlu).
+
 ## Menjalankan Tes
 
 ```powershell
