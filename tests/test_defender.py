@@ -87,3 +87,19 @@ def test_defender_result_classifies_threat_output() -> None:
     )
     assert r.error is False
     assert r.threat_detected is True
+
+
+def test_defender_service_running_parses_sc_output(monkeypatch) -> None:
+    class P:
+        stdout = "        STATE              : 4  RUNNING\n"
+        stderr = ""
+
+    monkeypatch.setattr(defender.subprocess, "run", lambda *a, **k: P())
+    assert defender.defender_service_running() is True
+
+    class S:
+        stdout = "        STATE              : 1  STOPPED\n"
+        stderr = ""
+
+    monkeypatch.setattr(defender.subprocess, "run", lambda *a, **k: S())
+    assert defender.defender_service_running() is False

@@ -71,6 +71,12 @@ def _run_defender(report: ScanReport, assume_yes: bool) -> int:
         print("MpCmdRun.exe (Windows Defender CLI) tidak ditemukan di sistem.")
         return 1
 
+    if defender.defender_service_running() is False:
+        print("Windows Defender (layanan WinDefend) sedang TIDAK AKTIF.")
+        print("Aktifkan dulu: Settings > Privacy & security > Windows Security >")
+        print("Virus & threat protection, atau pastikan antivirus lain tidak menonaktifkannya.")
+        return 1
+
     if not assume_yes:
         print(f"Windows Defender akan memindai {len(targets)} path temuan dan dapat")
         print("menghapus/mengarantina file yang dianggap ancaman.")

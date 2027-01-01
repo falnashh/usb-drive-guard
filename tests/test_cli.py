@@ -124,6 +124,8 @@ def test_scan_path_without_defender_does_not_call_defender(monkeypatch, tmp_path
 def test_scan_path_with_defender_scan_clean(monkeypatch, tmp_path: Path, capsys) -> None:
     (tmp_path / "virus.exe").write_bytes(b"")
     monkeypatch.setattr(defender, "find_mpcmdrun", lambda: r"C:\MpCmdRun.exe")
+    monkeypatch.setattr(defender, "defender_service_running", lambda: True)
+    monkeypatch.setattr(defender, "defender_service_running", lambda: True)
     monkeypatch.setattr(
         defender,
         "scan_path",
@@ -141,6 +143,7 @@ def test_scan_path_with_defender_scan_clean(monkeypatch, tmp_path: Path, capsys)
 def test_scan_path_with_defender_scan_threat(monkeypatch, tmp_path: Path, capsys) -> None:
     (tmp_path / "dokumen.pdf.exe").write_bytes(b"")
     monkeypatch.setattr(defender, "find_mpcmdrun", lambda: r"C:\MpCmdRun.exe")
+    monkeypatch.setattr(defender, "defender_service_running", lambda: True)
     monkeypatch.setattr(
         defender,
         "scan_path",
@@ -168,6 +171,7 @@ def test_scan_path_with_defender_scan_missing_exe(monkeypatch, tmp_path: Path, c
 def test_scan_path_with_defender_scan_cancel(monkeypatch, tmp_path: Path, capsys) -> None:
     (tmp_path / "virus.exe").write_bytes(b"")
     monkeypatch.setattr(defender, "find_mpcmdrun", lambda: r"C:\MpCmdRun.exe")
+    monkeypatch.setattr(defender, "defender_service_running", lambda: True)
     monkeypatch.setattr("builtins.input", lambda _prompt: "n")
 
     code = cli.main(["scan", "--path", str(tmp_path), "--defender-scan"])
@@ -193,6 +197,7 @@ def test_scan_letter_calls_defender(monkeypatch, tmp_path: Path, capsys) -> None
     _fake_drive(monkeypatch)
     monkeypatch.setattr(cli, "Path", lambda _: tmp_path)
     monkeypatch.setattr(defender, "find_mpcmdrun", lambda: r"C:\MpCmdRun.exe")
+    monkeypatch.setattr(defender, "defender_service_running", lambda: True)
     monkeypatch.setattr(
         defender,
         "scan_path",
