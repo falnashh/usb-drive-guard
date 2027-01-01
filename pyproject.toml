@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Read-only terminal utility to inspect removable drives on Windows 11"
 readme = "README.md"
 requires-python = ">=3.11"
+license = { file = "LICENSE" }
 dependencies = []
 
 [project.scripts]

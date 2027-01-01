@@ -1,4 +1,4 @@
-﻿# USB Drive Guard (Windows 11)
+# USB Drive Guard (Windows 11)
 
 Utilitas ringan berbasis terminal untuk memeriksa *removable drive* (flashdisk) yang baru terpasang **sebelum** membuka file di dalamnya. Aplikasi berjalan dalam **mode baca-saja (*read-only*)**: tidak menulis, memindahkan, atau menghapus isi drive.
 
@@ -88,4 +88,4 @@ Proyek ini **bukan antivirus**. Hasil pemindaian hanya indikasi awal berbasis po
 
 ## Lisensi
 
-Belum ditentukan — tambahkan file `LICENSE` bila diperlukan.
+Proyek ini dilisensikan di bawah [MIT License](./LICENSE) — Copyright (c) 2027 falnashh.
